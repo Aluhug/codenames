@@ -1,0 +1,38 @@
+// Prisma schema для Redis
+// Redis не поддерживает реляционные БД напрямую через Prisma,
+// поэтому используем JSON модель для хранения в Redis
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Dictionary {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  language  String   // "ru" или "en"
+  theme     String   // "general", "it", "games", etc
+  words     String[] // массив слов
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Player {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  nickname  String   @unique
+  gamesPlayed Int    @default(0)
+  wins      Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Room {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  roomCode  String   @unique
+  gameState String   // JSON строка с состоянием игры
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
